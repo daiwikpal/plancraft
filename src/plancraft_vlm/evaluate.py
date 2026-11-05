@@ -62,9 +62,11 @@ def evaluate_config(cfg, split=None, seeds=None, limit=None, adapter=None, tag=N
                     manifest_extra={"run": cfg["name"], "model": cfg["model"]["id"], "adapter": adapter,
                                     "temperature": ev["temperature"], "top_p": ev.get("top_p", 1.0),
                                     "max_new_tokens": ev["max_new_tokens"][cfg["condition"]]})
+    # Seeds may run as parallel jobs: aggregate every finished seed of this config, not just the ones run here.
+    done = [d for d in (eval_dir(cfg, split, s, tag) for s in sorted(set(ev["seeds"]) | set(seeds))) if (d / "summary.json").exists()]
     result = {"name": cfg["name"] + (f"_{tag}" if tag else ""), "condition": cfg["condition"], "split": split,
-              "adapter": adapter, "limit": limit, "task_ids": task_ids, "seeds": list(seeds), "run_dirs": [str(d) for d in dirs],
-              "aggregate": aggregate_seeds(dirs)}
+              "adapter": adapter, "limit": limit, "task_ids": task_ids, "seeds": [int(d.name[4:]) for d in done],
+              "run_dirs": [str(d) for d in done], "aggregate": aggregate_seeds(done)}
     results = resolve(cfg["paths"]["results"])
     results.mkdir(parents=True, exist_ok=True)
     (results / f"{result['name']}_{split}.json").write_text(json.dumps(result, indent=2) + "\n")

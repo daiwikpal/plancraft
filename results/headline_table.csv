@@ -1,0 +1,7 @@
+model,seeds,Solvable SR,Overall SR,Impossible F1,SR easy,SR medium,SR hard,Invalid-action rate,Parse-failure rate,Reading F1 (B),Inventory exact (B)
+zero-shot A,3,0.000 ± 0.000,0.171 ± 0.000,0.292 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.034 ± 0.026,0.011 ± 0.003,-,-
+zero-shot B,2,0.000 ± 0.000,0.026 ± 0.000,0.131 ± 0.008,0.000 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.370 ± 0.013,0.095 ± 0.017,0.000 ± 0.000,0.000 ± 0.000
+zero-shot C,3,0.000 ± 0.000,0.171 ± 0.000,0.292 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.018 ± 0.003,0.013 ± 0.004,-,-
+SFT A,0,pending,pending,pending,pending,pending,pending,pending,pending,pending,pending
+SFT B,0,pending,pending,pending,pending,pending,pending,pending,pending,pending,pending
+SFT C,0,pending,pending,pending,pending,pending,pending,pending,pending,pending,pending

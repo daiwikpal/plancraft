@@ -1,4 +1,4 @@
-# Zero-shot baseline: base Qwen2.5-VL-3B-Instruct, no adapter.
+# Zero-shot baseline B (reads, then acts).
 name: zeroshot_B
 condition: B
 adapter: null

@@ -2,3 +2,6 @@
 name: sft_A
 condition: A
 adapter: outputs/sft_A/adapter   # used by evaluation after training
+
+eval:
+  batch_size: 48

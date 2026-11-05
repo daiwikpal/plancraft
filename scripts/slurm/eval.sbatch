@@ -6,7 +6,7 @@
 #SBATCH -p coc-gpu,ice-gpu
 #SBATCH --gres=gpu:1
 #SBATCH --constraint=nvidia-gpu
-#SBATCH -t 1:00:00
+#SBATCH -t 3:00:00
 #SBATCH -o logs/slurm-%x-%j.out
 # Usage: sbatch scripts/slurm/eval.sbatch configs/zeroshot_A.yaml [configs/zeroshot_B.yaml ...] [-- extra evaluate args]
 # Each config is smoke-tested on 3 tasks, then evaluated over the config's split and seeds.
@@ -18,6 +18,6 @@ while [ $# -gt 0 ]; do
   CONFIGS+=("$1"); shift
 done
 for CONFIG in "${CONFIGS[@]}"; do
-  plancraft-vlm evaluate --config "$CONFIG" --smoke "${EXTRA[@]}"
+  [ -n "${SKIP_SMOKE:-}" ] || plancraft-vlm evaluate --config "$CONFIG" --smoke "${EXTRA[@]}"
   plancraft-vlm evaluate --config "$CONFIG" "${EXTRA[@]}"
 done
