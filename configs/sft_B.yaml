@@ -1,0 +1,6 @@
+# Model B: screenshot -> written inventory -> action. lambda_act weights the action tokens.
+name: sft_B
+condition: B
+adapter: outputs/sft_B/adapter
+loss:
+  lambda_act: 1.0

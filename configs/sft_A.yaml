@@ -1,0 +1,4 @@
+# Model A: screenshot -> action.
+name: sft_A
+condition: A
+adapter: outputs/sft_A/adapter   # used by evaluation after training

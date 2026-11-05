@@ -1,0 +1,49 @@
+{
+  "name": "zeroshot_A",
+  "condition": "A",
+  "split": "test.small",
+  "adapter": null,
+  "limit": null,
+  "task_ids": null,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "run_dirs": [
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/zeroshot_A/test.small/seed0",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/zeroshot_A/test.small/seed1",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/zeroshot_A/test.small/seed2",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/zeroshot_A/test.small/seed3",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/zeroshot_A/test.small/seed4"
+  ],
+  "aggregate": {
+    "seeds": 5,
+    "solvable_success_rate_mean": 0,
+    "solvable_success_rate_std": 0.0,
+    "overall_success_rate_mean": 0.17094017094017094,
+    "overall_success_rate_std": 0.0,
+    "impossible_f1_mean": 0.291970802919708,
+    "impossible_f1_std": 0.0,
+    "extra_steps_on_success_mean": null,
+    "extra_steps_on_success_std": null,
+    "invalid_action_rate_mean": 0.03489940436575143,
+    "invalid_action_rate_std": 0.019527430418163856,
+    "parse_failure_rate_mean": 0.01365100355838018,
+    "parse_failure_rate_std": 0.005385433455212922,
+    "reading_f1_mean": null,
+    "reading_f1_std": null,
+    "inventory_exact_match_mean": null,
+    "inventory_exact_match_std": null,
+    "sr_easy_mean": 0,
+    "sr_easy_std": 0.0,
+    "sr_medium_mean": 0,
+    "sr_medium_std": 0.0,
+    "sr_hard_mean": 0,
+    "sr_hard_std": 0.0,
+    "unseen_solvable_success_rate_mean": 0,
+    "unseen_solvable_success_rate_std": 0.0
+  }
+}

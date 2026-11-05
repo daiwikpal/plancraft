@@ -1,0 +1,61 @@
+# Shared settings. Run configs (zeroshot_*.yaml, sft_*.yaml) override anything except `data`.
+model:
+  id: Qwen/Qwen2.5-VL-3B-Instruct
+  dtype: bfloat16
+  attn_implementation: sdpa
+  image_pixels: 470400          # 700x672 -> 25x24 merged patches = 600 image tokens per screenshot
+
+data:                           # frozen: identical for every condition
+  root: data/v1
+  impossible_oversample: 1      # integer repeat factor for impossible-task rows
+
+paths:
+  outputs: outputs
+  results: results
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  train_merger: true            # visual.merger fully trainable (saved with the adapter)
+  tune_vision: false            # true = also LoRA on every vision-tower block
+
+loss:
+  lambda_act: 1.0               # weight of the act bucket (from `Action:` on); only differs from 1 for B
+
+train:
+  seed: 42
+  epochs: 2
+  max_steps: 400                # ~0.8 epoch at effective batch 16
+  learning_rate: 1.0e-4
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  batch_size: 4
+  grad_accum: 4                 # effective batch 16
+  eval_batch_size: 8
+  gradient_checkpointing: true
+  max_len: 2048                 # asserted, never truncated
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  save_total_limit: 3
+  max_eval_examples: 512        # strided val subset for eval loss
+  max_train_examples: null
+  num_workers: 4
+
+eval:
+  split: test.small
+  seeds: [0, 1, 2]
+  temperature: 0.6
+  top_p: 1.0
+  max_steps: 30
+  batch_size: 16                # episodes advanced together per batched generate call
+  limit: null
+  select_val_tasks: 30          # fixed strided val subset for checkpoint selection
+  max_new_tokens: {A: 64, B: 512, C: 64}   # longest B target is 409 tokens
+
+smoke_overrides:                # applied when smoke: true
+  train: {max_train_examples: 64, max_steps: 5, eval_steps: 5, save_steps: 5, max_eval_examples: 16, logging_steps: 1}
+  eval: {limit: 3, seeds: [0], batch_size: 3, select_val_tasks: 3}
+  paths: {results: outputs/smoke_results}

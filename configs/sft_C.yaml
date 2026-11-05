@@ -1,0 +1,6 @@
+# Model C (teammate): oracle text inventory -> action, no image. Same backbone and pipeline.
+name: sft_C
+condition: C
+adapter: outputs/sft_C/adapter
+lora:
+  train_merger: false   # no image input, so the merger receives no gradient
