@@ -4,13 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plancraft-vlm"
-version = "0.1.0"
-description = "Reproducible visual planning data and evaluation for Plancraft"
+version = "0.2.0"
+description = "Reproducible visual planning data, Qwen2.5-VL SFT and evaluation for Plancraft"
 requires-python = ">=3.11"
-dependencies = ["plancraft==0.4.9"]
+dependencies = ["plancraft==0.4.9", "pyyaml>=6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Install torch/torchvision from the CUDA index first (see scripts/setup_ice.sh).
+train = [
+    "torch==2.8.0",
+    "torchvision==0.23.0",
+    "transformers==4.57.1",
+    "peft==0.17.1",
+    "accelerate==1.10.1",
+    "pandas",
+    "matplotlib",
+    "ipykernel",
+]
 
 [project.scripts]
 plancraft-vlm = "plancraft_vlm.cli:main"

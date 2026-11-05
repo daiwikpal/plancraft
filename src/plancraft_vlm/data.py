@@ -1,37 +1,42 @@
-"""Common step schema and condition-specific training examples."""
+"""Common step schema and condition-specific training examples built at runtime from steps.jsonl."""
 import json
 from pathlib import Path
-
-ACTION_RULES = "Return one action: move: from [slot] to [slot] with quantity N; smelt: from [slot] to [slot] with quantity N; or impossible: <reason>. Slots: [0] output, [A1]-[C3] crafting, [I1]-[I36] inventory. Numeric state slot 0 is output, 1-9 are row-major A1-C3, and 10-45 are I1-I36."
-
-
-def canonical_inventory(inventory):
-    return {str(int(k)): {"type": v["type"], "quantity": int(v["quantity"])}
-            for k, v in sorted(inventory.items(), key=lambda kv: int(kv[0])) if v["quantity"] > 0}
+from .prompts import build_messages, canonical_inventory, target_text  # noqa: F401  (canonical_inventory re-exported)
 
 
 def format_example(row, condition):
-    if condition not in ("A", "B", "C"):
-        raise ValueError("condition must be A, B, or C")
-    text = f"Craft: {row['target']}\nLast three actions: {json.dumps(row['history'][-3:])}\n{ACTION_RULES}"
-    inventory = json.dumps(canonical_inventory(row["inventory"]), sort_keys=True)
-    if condition == "C":
-        text += "\nTrue inventory (numeric slot indices): " + inventory
-    if condition == "B":
-        text += '\nFirst write inventory as JSON with numeric slot indices, then a line Action: followed by the action.'
-    content = [{"type": "text", "text": text}]
-    if condition != "C":
-        content.insert(0, {"type": "image", "path": row["image"]})
-    answer = row["action"] if condition != "B" else inventory + "\nAction: " + row["action"]
-    return {"task_id": row["task_id"], "split": row["split"], "step": row["step"],
-            "messages": [{"role": "user", "content": content}, {"role": "assistant", "content": answer}]}
+    """One chat example. A/B inputs never contain the true inventory; it appears only in B's target and C's input."""
+    messages = build_messages(row["target"], row["history"], condition,
+                              inventory=row["inventory"] if condition == "C" else None)
+    messages.append({"role": "assistant", "content": [{"type": "text", "text": target_text(row, condition)}]})
+    return {"task_id": row["task_id"], "split": row["split"], "step": row["step"], "condition": condition,
+            "image": row["image"] if condition != "C" else None, "messages": messages}
+
+
+def read_jsonl(path):
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def oversample_impossible(rows, factor):
+    """Repeat impossible-task rows `factor` times (factor 1 = unchanged); shared by every condition."""
+    if int(factor) != factor or factor < 1:
+        raise ValueError("impossible_oversample must be a positive integer")
+    return [r for r in rows for _ in range(int(factor) if r["impossible"] else 1)]
 
 
 class StepDataset:
-    def __init__(self, path, condition="A"):
+    """Rows of a canonical steps.jsonl; indexing returns raw rows (`row`) or chat examples (`__getitem__`)."""
+
+    def __init__(self, path, condition="A", impossible_oversample=1, limit=None):
         self.path = Path(path)
-        self.rows = [json.loads(line) for line in self.path.read_text().splitlines() if line.strip()]
+        self.rows = oversample_impossible(read_jsonl(self.path), impossible_oversample)
+        if limit:
+            self.rows = self.rows[:limit]
         self.condition = condition
+
+    @property
+    def image_root(self):
+        return self.path.parent
 
     def __len__(self):
         return len(self.rows)
@@ -43,7 +48,7 @@ class StepDataset:
 def assert_disjoint(paths):
     seen = set()
     for path in paths:
-        ids = {json.loads(line)["task_id"] for line in Path(path).read_text().splitlines() if line.strip()}
+        ids = {row["task_id"] for row in read_jsonl(path)}
         if seen & ids:
             raise ValueError(f"Task leakage across splits: {sorted(seen & ids)[:5]}")
         seen.update(ids)

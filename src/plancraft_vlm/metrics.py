@@ -11,6 +11,16 @@ def inventory_metrics(predicted, actual):
     return {"reading_f1": f1, "inventory_exact_match": float(p == a)}
 
 
+def step_rates(episodes):
+    """Fraction of executed steps the simulator rejected, and of model outputs that failed strict parsing."""
+    steps = [t for e in episodes for t in e.get("trace", [])]
+    parsed = [t["parse_ok"] for t in steps if t.get("parse_ok") is not None]
+    valid = [t["valid"] for t in steps if t.get("valid") is not None]
+    return {"executed_steps": len(steps),
+            "invalid_action_rate": 1 - mean(valid) if valid else None,
+            "parse_failure_rate": 1 - mean(parsed) if parsed else None}
+
+
 def summarize(episodes):
     solvable = [e for e in episodes if not e["impossible"]]
     tp = sum(e["impossible"] and e["predicted_impossible"] for e in episodes)
