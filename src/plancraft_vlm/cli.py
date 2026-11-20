@@ -32,6 +32,12 @@ def main():
     p.add_argument("--config", required=True)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--no-resume", action="store_true")
+    p = sub.add_parser("grpo", help="Single-GPU simulator-reward GRPO from an SFT adapter")
+    p.add_argument("--config", required=True)
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--no-resume", action="store_true")
+    p = sub.add_parser("grpo-report", help="Summarize candidate rewards, ties, parsing and truncation")
+    p.add_argument("--run", required=True)
     args = parser.parse_args()
 
     if args.command == "freeze":
@@ -40,6 +46,13 @@ def main():
     elif args.command == "verify":
         from .freeze import verify_frozen
         result = {"verified": verify_frozen(args.root)}
+    elif args.command == "grpo-report":
+        from .grpo_report import summarize_grpo
+        result = summarize_grpo(args.run)
+    elif args.command == "grpo":
+        from .config import load_config
+        from .grpo import train_grpo
+        result = train_grpo(load_config(args.config, {"smoke": args.smoke}), resume=not args.no_resume)
     elif args.command == "train":
         from .config import load_config
         from .train import train_sft

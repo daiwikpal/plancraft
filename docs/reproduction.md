@@ -1,5 +1,7 @@
 # Reproduce the verified runs
 
+This page preserves the original simulator-control commands. Current frozen-data/SFT/PACE setup is in `handoff_model_C.md`; GRPO and matched model evaluation are in `grpo_pace.md`. Use the pinned `train` extra for model experiments, not the early Windows dependency snapshot.
+
 Use Python 3.11 and the setup commands in the README, then activate the environment. The package pins Plancraft 0.4.9; `requirements-lock.txt` is the full local Windows environment snapshot, including the PDF inspection utility. For other platforms prefer the project dependencies over blindly applying that platform-specific snapshot.
 
 ## Data

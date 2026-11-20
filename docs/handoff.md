@@ -1,5 +1,7 @@
 # Technical handoff
 
+Historical initial handoff: implementation has since progressed to SFT and GRPO. For current execution use `handoff_model_C.md` and `grpo_pace.md`; for remaining experiments use `final_project_plan.md` and `status.md`. Checkpoints/training artifacts live on PACE.
+
 The supplied conversation requests repository infrastructure, expert data generation, A/B/C training interfaces, shared evaluation, and feasible verified baselines. Report writing is explicitly deferred. The attached proposal describes the experiment; its reported counts and timing are targets to verify, not results of this repository. The milestone PDF is a grading reference, not an instruction to draft or submit a report. The template ZIP was inspected and left unchanged.
 
 Model workstream: consume condition exports, train Qwen2.5-VL-3B with LoRA, and implement a model adapter for shared evaluation. B emits numeric slot-state JSON followed by `Action:`; adapters must strip reconstruction text before executing the action. C uses the same backbone without image inputs. Preserve loss masking and use validation for hyperparameters, never test.

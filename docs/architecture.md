@@ -13,6 +13,11 @@
 | `scripts/audit_data.py` | Check train/validation IDs and screenshots; refresh exports |
 | `tests/` | Data isolation, metrics, response parsing, real simulator replay |
 | `results/` | Small, versioned result summaries and source-task manifests |
+| `prompts.py`, `collator.py` | Shared Plancraft-text prompts, Qwen processing and weighted assistant-only SFT loss masks |
+| `train.py`, `modeling.py` | LoRA SFT, model loading, saved visual merger and trainable adapter reload |
+| `grpo.py`, `grpo_objective.py` | Single-GPU candidate-group updates, exact token probabilities, optimizer/RNG checkpoints |
+| `grpo_rewards.py`, `grpo_report.py` | Isolated simulator rewards, bounded planner cache and group diagnostics |
+| `scripts/slurm/grpo.sbatch` | PACE GPU allocation, signal forwarding and resumable GRPO execution |
 
 ## Flow
 
@@ -34,7 +39,7 @@ Upstream split -> expert plan -> execute each action in the simulator -> record 
 
 Slot 0 is crafting output; 1-9 correspond to row-major A1-C3; 10-45 correspond to I1-I36. Empty slots are omitted. Screenshots have width 704, height 664 and three RGB channels. State snapshots are copied before subsequent simulator mutations.
 
-`StepDataset(path, condition)` reads JSONL eagerly and returns chat examples through indexing. It does not tokenize, load images, batch, pad or mask losses. Image content parts use the project-specific `{"type":"image","path":"..."}` format; training code must convert these for its chosen processor. Assistant content is a string. Resolve paths relative to the run directory, not the working directory.
+`StepDataset(path, condition)` reads JSONL eagerly; `.rows` contains raw steps and indexing returns Qwen-style chat examples. Images are passed separately to the processor and identified by the top-level `image` field. `VLMEncoder` and `VLMCollator` implement tokenization, image processing, padding and assistant-only weighted loss masks. B/C use Plancraft's named-slot inventory text. GRPO reuses these prompts and the parser, feeds images only for A/B, and retains exact sampled token IDs for its policy objective.
 
 ## Episode artifacts
 
@@ -44,4 +49,4 @@ Slot 0 is crafting output; 1-9 correspond to row-major A1-C3; 10-45 correspond t
 
 Solvable success excludes impossible tasks. Overall success includes correctly identified impossible tasks. Impossible F1 uses impossible as positive: `2TP / (2TP + FP + FN)`. Extra steps averages `agent_steps - expert_steps` only over successful solvable episodes with reference lengths; the expert is a reference, not a proof of globally minimal action count. Reading F1 compares sets of exact `(slot, item, quantity)` tuples, so a wrong quantity makes that tuple incorrect. Inventory exact match requires all populated slots to match. Empty-versus-empty inventory scores 1. Undefined means and F1 denominators are JSON null.
 
-Reading scores average reported B reconstructions across steps; missing reconstructions are omitted and coverage is reported as `reading_observations`. Task exceptions count as failures in headline success denominators. Currently exception episodes lack unseen-item metadata and are omitted from that subgroup: inspect failures before interpreting subgroup results.
+Evaluation reading scores include missing/unparseable B reconstructions as zero, tracked by `reading_missing`. Episode records retain unseen-item metadata and step-level parse/validity information. Task exceptions count as failures in success denominators. GRPO additionally penalizes ineffective no-op actions; that shaping rule is distinct from syntactic validity. See `docs/grpo_pace.md` for reward and state-distribution details.

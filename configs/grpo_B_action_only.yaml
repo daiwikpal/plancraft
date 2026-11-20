@@ -1,0 +1,7 @@
+name: grpo_B_action_only
+condition: B
+adapter: outputs/grpo_B_action_only/adapter
+grpo:
+  init_adapter: outputs/sft_B/adapter
+  reward:
+    reading: 0.0

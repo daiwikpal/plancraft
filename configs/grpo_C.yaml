@@ -1,0 +1,7 @@
+name: grpo_C
+condition: C
+adapter: outputs/grpo_C/adapter
+lora:
+  train_merger: false
+grpo:
+  init_adapter: outputs/sft_C/adapter

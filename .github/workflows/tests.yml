@@ -9,4 +9,14 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -e '.[dev]'
+      - run: pytest -q tests/test_core.py tests/test_prompts.py tests/test_batched_runner.py tests/test_simulator.py tests/test_grpo_rewards.py tests/test_grpo_config.py
+  train-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e '.[dev,train]'
       - run: pytest -q

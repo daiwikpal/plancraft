@@ -1,0 +1,5 @@
+name: grpo_A
+condition: A
+adapter: outputs/grpo_A/adapter
+grpo:
+  init_adapter: outputs/sft_A/adapter

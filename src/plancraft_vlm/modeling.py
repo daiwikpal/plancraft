@@ -19,7 +19,7 @@ def load_processor(cfg, padding_side="right"):
     return processor
 
 
-def load_model(cfg, adapter=None, device_map="cuda"):
+def load_model(cfg, adapter=None, device_map="cuda", is_trainable=False):
     """Base model, optionally with a saved PEFT adapter (eval / GRPO starting point)."""
     import torch
     from transformers import Qwen2_5_VLForConditionalGeneration
@@ -29,7 +29,7 @@ def load_model(cfg, adapter=None, device_map="cuda"):
     if adapter:
         from peft import PeftModel
         from .config import resolve
-        model = PeftModel.from_pretrained(model, str(resolve(adapter)))
+        model = PeftModel.from_pretrained(model, str(resolve(adapter)), is_trainable=is_trainable)
     return model
 
 

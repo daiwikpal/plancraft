@@ -1,6 +1,21 @@
 # Plancraft VLM
 
-Data and evaluation infrastructure for comparing direct visual planning (A), read-then-act with inventory reconstruction (B), and oracle-text planning (C). Uses the real Plancraft simulator and its bundled task splits. SFT model training belongs to the model workstream; GRPO is deferred.
+Qwen2.5-VL planning experiments for Plancraft: direct screenshot-to-action (A), read-then-act inventory reconstruction (B), and oracle-text planning (C). Includes frozen expert data, LoRA SFT, single-step simulator-reward GRPO, and shared batched evaluation on PACE.
+
+## PACE training and final experiments
+
+Use the existing PACE environment and checkpoints. See [GRPO commands and algorithm](docs/grpo_pace.md), [final experiment plan](docs/final_project_plan.md), and [Model C/SFT setup](docs/handoff_model_C.md).
+
+```bash
+mkdir -p logs
+# First run the update smoke and saved-adapter reload described in the runbook:
+sbatch scripts/slurm/grpo.sbatch configs/grpo_C.yaml --smoke
+# After each condition's smoke passes:
+bash scripts/slurm/submit_grpo.sh A B C
+plancraft-vlm grpo-report --run outputs/grpo_C
+```
+
+The A/B/C GRPO configs initialize from their corresponding PACE SFT adapters. Checkpoint path overrides, resume, validation selection, full-test evaluation, reward ablations and the zero-shot initialization control are documented in the runbook. Local CPU tests cover rewards, objectives and tiny-model adapter updates; a full Qwen GPU run must be verified on PACE before reporting GRPO results.
 
 ## Setup
 
@@ -23,7 +38,7 @@ plancraft-vlm generate --split test --out data/test
 
 Use the executable in `.venv/Scripts` if the environment is not activated. For a small smoke test add `--limit 3` and use a fresh output directory. Existing completed or interrupted run directories are protected from overwrite. Test demonstrations are for diagnostics only, never training or model selection.
 
-Each output contains PNG screenshots, canonical step records (`steps.jsonl`), condition-specific chat examples (`sft_A/B/C.jsonl`), episode traces, failures, a summary, and a provenance manifest. Image paths are relative to that run directory. The shared `StepDataset(path, condition)` interface is framework-independent; the training collator must resolve images against `dataset.path.parent` and mask user tokens in the loss.
+Each output contains PNG screenshots, canonical step records (`steps.jsonl`), condition-specific chat examples (`sft_A/B/C.jsonl`), episode traces, failures, a summary, and a provenance manifest. Image paths are relative to that run directory. The shared `StepDataset` exposes raw rows and chat examples; the implemented `VLMEncoder`/`VLMCollator` handles the Qwen processor and assistant-only weighted loss masks. Model training reads frozen `data/v1` steps and formats examples at runtime.
 
 Every example includes task ID, original split, target, true inventory, preceding three actions, and one expert action. The true inventory appears only in B's supervised answer and C's input. A/B inputs contain no oracle inventory. Only successful expert episodes enter the training files, including correctly identified impossible tasks. Generation preserves upstream splits, and `assert_disjoint` checks task IDs across generated step files. Counts are measured rather than assumed from the proposal.
 
@@ -46,7 +61,7 @@ For the proposal protocol, run model evaluations across five seeds at temperatur
 
 ## Scope and sources
 
-The current implementation covers data generation and evaluation. Model weights, SFT training, GRPO, and learned-model results are pending. No report sections have been drafted. Collaborator setup requires the teammate's GitHub username.
+The repository includes SFT and GRPO training code. SFT runs/checkpoints live on PACE; the milestone reports their outcomes. GRPO code does not imply completed GRPO experiments. See the status page for implementation evidence and remaining GPU verification.
 
 Documentation: [architecture and data contract](docs/architecture.md), [reproduction commands](docs/reproduction.md), [status and limitations](docs/status.md), [model handoff](docs/handoff.md), and [verified results](results/README.md).
 

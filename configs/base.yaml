@@ -55,7 +55,32 @@ eval:
   select_val_tasks: 30          # fixed strided val subset for checkpoint selection
   max_new_tokens: {A: 64, B: 512, C: 64}   # longest B target is 409 tokens
 
+grpo:
+  init_adapter: null            # run configs point to the corresponding PACE SFT adapter
+  seed: 42
+  group_size: 8
+  max_updates: 100
+  max_attempts: 500             # hard bound if candidate rewards keep tying
+  learning_rate: 5.0e-6
+  temperature: 1.0             # full-softmax sampling: matches the policy objective
+  beta: 0.0                    # explicitly no reference-policy KL; no second GPU model
+  clip_epsilon: 0.2
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  max_length: 2048
+  max_new_tokens: {A: 64, B: 512, C: 64}
+  cache_size: 4096
+  save_steps: 10
+  wall_seconds: 9600           # finish current group and save before the 3-hour limit
+  reward:
+    progress: 1.0              # clipped remaining-action-distance change
+    success: 1.0
+    impossible: 1.0
+    invalid: 0.5               # includes parsed but ineffective no-op moves
+    reading: 0.1               # B only; ablate to zero in a separate run
+
 smoke_overrides:                # applied when smoke: true
+  grpo: {max_updates: 1, max_attempts: 8, group_size: 2, save_steps: 1, wall_seconds: 600}
   train: {max_train_examples: 64, max_steps: 5, eval_steps: 5, save_steps: 5, max_eval_examples: 16, logging_steps: 1}
   eval: {limit: 3, seeds: [0], batch_size: 3, select_val_tasks: 3}
   paths: {results: outputs/smoke_results}

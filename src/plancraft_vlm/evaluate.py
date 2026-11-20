@@ -18,7 +18,10 @@ def val_subset(cfg, n_tasks):
 
 def checkpoint_candidates(cfg):
     run = resolve(cfg["paths"]["outputs"]) / cfg["name"]
-    checkpoints = sorted((run / "checkpoints").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
+    checkpoints = sorted((p for p in (run / "checkpoints").glob("checkpoint-*")
+                          if p.name.removeprefix("checkpoint-").isdigit() and (p / "adapter_config.json").exists()
+                          and (not (p / "training_state.pt").exists() or (p / "COMPLETE").exists())),
+                         key=lambda p: int(p.name.split("-")[1]))
     return [*checkpoints, run / "adapter"]
 
 

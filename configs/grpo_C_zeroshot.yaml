@@ -1,0 +1,7 @@
+name: grpo_C_zeroshot
+condition: C
+adapter: outputs/grpo_C_zeroshot/adapter
+lora:
+  train_merger: false
+grpo:
+  init_adapter: null
