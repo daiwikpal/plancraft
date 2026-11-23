@@ -1,0 +1,45 @@
+{
+  "name": "sft_A",
+  "condition": "A",
+  "split": "test.small",
+  "adapter": "outputs/sft_A/adapter",
+  "limit": null,
+  "task_ids": null,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "run_dirs": [
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/sft_A/test.small/seed0",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/sft_A/test.small/seed1",
+    "/storage/ice1/4/6/dpal32/plancraft/outputs/eval/sft_A/test.small/seed2"
+  ],
+  "aggregate": {
+    "seeds": 3,
+    "solvable_success_rate_mean": 0.003436426116838488,
+    "solvable_success_rate_std": 0.005952064630820884,
+    "overall_success_rate_mean": 0.011396011396011397,
+    "overall_success_rate_std": 0.009869235370762834,
+    "impossible_f1_mean": 0.06978653530377668,
+    "impossible_f1_std": 0.06898017672018052,
+    "extra_steps_on_success_mean": 0,
+    "extra_steps_on_success_std": 0.0,
+    "invalid_action_rate_mean": 0.0038126086596816933,
+    "invalid_action_rate_std": 0.003035531085234734,
+    "parse_failure_rate_mean": 0.0037100761055957796,
+    "parse_failure_rate_std": 0.003213117011931527,
+    "reading_f1_mean": null,
+    "reading_f1_std": null,
+    "inventory_exact_match_mean": null,
+    "inventory_exact_match_std": null,
+    "sr_easy_mean": 0.008333333333333333,
+    "sr_easy_std": 0.014433756729740645,
+    "sr_medium_mean": 0,
+    "sr_medium_std": 0.0,
+    "sr_hard_mean": 0,
+    "sr_hard_std": 0.0,
+    "unseen_solvable_success_rate_mean": 0,
+    "unseen_solvable_success_rate_std": 0.0
+  }
+}
